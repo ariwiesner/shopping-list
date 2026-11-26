@@ -1023,7 +1023,9 @@ s.was { color: var(--muted); font-weight: 600; text-decoration-thickness: 1.5px;
 .chain-check { margin-inline-start: auto; color: var(--accent); font-weight: 800; }
 
 /* Comparison without location: choose a city */
-.city-pick input { width: 100%; height: 46px; padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--bg); font: inherit; font-size: 16px; }
+.city-pick { display: flex; gap: 8px; }
+.city-pick .btn { flex: none; height: 46px; padding: 0 18px; }
+.city-pick input { flex: 1; min-width: 0; width: 100%; height: 46px; padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--bg); font: inherit; font-size: 16px; }
 .city-pick input:focus { outline: none; border-color: var(--accent); }
 .deals-loc { margin-top: 10px; }
 .deals-city { margin: 0 4px 12px; font-size: 14px; }
