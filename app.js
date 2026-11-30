@@ -281,8 +281,17 @@ function priceLine(it) {
     }
     // Quietly: a "דומה" tag, the product priced here, and a tap to switch to it.
     if (p.missingProduct) {
+      const ch = choiceOf(kindKey(it));
+      const chosen = it.productName || ch?.name || it.name;
+      const was = ch?.at && ch.price > 0 ? ch.price : null; // its price where it was chosen
+      const d = was == null ? 0 : Math.round((p.unit - was) * 100) / 100;
+      const diff = was == null ? ""
+        : norm(chosen) === norm(p.product.name) ? ` · ${amt(money(was))} ← ${amt(money(p.unit))}` // same name, other price
+        : !d ? " · אותו מחיר" : ` · <span class="${d > 0 ? "alt-up" : "alt-down"}">${amt((d > 0 ? "+" : "−") + money(Math.abs(d)))}</span>`;
       return `<div class="item-price">${dealPrice(p, perKg)}${qtyNote} <span class="like-tag">דומה</span></div>` +
-        `<div class="item-alt">כאן: ${escapeHtml(p.product.name)} <span class="alt-swap" role="button" tabindex="0" data-act="swap">להחליף</span></div>`;
+        `<div class="item-alt alt-two"><span>במקום: ${escapeHtml(chosen)}${ch?.at ? ` <span class="alt-at">(${escapeHtml(ch.at)})</span>` : ""}</span>` +
+        `<span>כאן: ${escapeHtml(p.product.name)}${diff}</span>` +
+        `<span class="alt-swap btn-like" role="button" tabindex="0" data-act="swap">להחליף לזה</span></div>`;
     }
     const label = it.productName || choiceOf(kindKey(it))?.name || p.product.name;
     // The title is already the product's name: don't say it twice.
@@ -294,7 +303,7 @@ function priceLine(it) {
     // "מחיר כללי") or how many kinds there are. Tapping the item opens the product choice.
     if (p.missingProduct) {
       return `<div class="item-price est">${amt("~" + money(p.total))}${p.weighted && p.byKg && it.qty === 1 && it.unit !== "kg" ? " לק״ג" : ""}${qtyNote} <span class="like-tag">דומה</span></div>` +
-        `<div class="item-alt">לא נמכר כאן · מחיר משוער לפי מוצרים דומים</div>`;
+        `<div class="item-alt alt-two"><span>במקום: ${escapeHtml(it.productName || choiceOf(kindKey(it))?.name || it.name)}</span><span>לא נמכר כאן · מחיר משוער לפי מוצרים דומים</span></div>`;
     }
     const note = p.fit === "partial" ? `<span class="warn">· בלי: ${escapeHtml(p.missing.join(" "))}</span>`
       : p.fit === "general" ? `<span class="warn">· מחיר כללי</span>`
@@ -443,6 +452,7 @@ function renderTotal(items) {
     $("totalStore").textContent = ui.chains.find((c) => c.id === ui.catId)?.name || "החנות";
     $("totalAmount").innerHTML = `<span class="skel skel-total"></span>`;
     $("totalNote").textContent = "טוענים מחירים…";
+    $("subsTag").hidden = $("subsList").hidden = true;
     return;
   }
   let sum = 0, inCart = 0, estCount = 0, noneCount = 0, saved = 0, missCount = 0;
@@ -465,10 +475,19 @@ function renderTotal(items) {
   if (inCart) notes.push(`בעגלה: ${ltr(money(inCart))}`);
   if (estCount) notes.push(`${estCount === 1 ? "פריט אחד כללי" : `${estCount} פריטים כלליים`} — מחיר משוער`);
   // Chosen products this store doesn't sell are not "general": say what they are.
-  if (missCount) notes.push(`${missCount === 1 ? "מוצר אחד שבחרת לא נמכר כאן" : `${missCount} מוצרים שבחרת לא נמכרים כאן`} — חושב לפי דומה`);
+  // Substitutes: a tag by the total (not a grey note), tap it for what replaced what.
+  const subs = items.filter((i) => i._price.missingProduct && i._price.kind !== "none");
+  $("subsTag").hidden = !subs.length;
+  $("subsTag").textContent = subs.length ? `כולל ${subs.length === 1 ? "תחליף אחד" : `${subs.length} תחליפים`} ${ui.subsOpen ? "▴" : "▾"}` : "";
+  $("subsTag").setAttribute("aria-expanded", String(!!ui.subsOpen));
+  $("subsList").hidden = !subs.length || !ui.subsOpen;
+  $("subsList").innerHTML = subs.map((i) => `<li><span>${escapeHtml(i.productName || choiceOf(kindKey(i))?.name || i.name)}</span>` +
+    ` <span class="muted">←</span> <span>${escapeHtml(i._price.kind === "exact" ? i._price.product.name : "מחיר משוער")}</span> <strong>${amt((i._price.kind === "exact" ? "" : "~") + money(i._price.total))}</strong></li>`).join("");
   if (noneCount) notes.push(`${noneCount === 1 ? "פריט אחד" : `${noneCount} פריטים`} בלי מחיר`);
   $("totalNote").textContent = notes.join(" · ");
 }
+
+$("subsTag").addEventListener("click", () => { ui.subsOpen = !ui.subsOpen; render(); });
 
 // ---------- Stores ----------
 // The store choice: a chain id, NO_STORE ("none": a plain list, no prices) or null (never chosen).
@@ -1288,6 +1307,10 @@ function buildWheel() {
         <span class="store-name">${escapeHtml(c.name)}</span>
       </button>`).join("");
   wheel.btns = [...wheel.el.querySelectorAll(".store")];
+  wheel.el.querySelectorAll(".store-circle img").forEach((img) => img.addEventListener("error", () => {
+    const c = items[+img.closest(".store").dataset.slot % n];
+    img.replaceWith(document.createTextNode(c.name.split(" ").map((w) => w[0]).join("").slice(0, 2)));
+  }, { once: true }));
   const k = items.findIndex((c) => c.id === (currentStoreId() || ""));
   wheel.rot = k >= 0 ? k : 0;
   wheel.lastTick = Math.round(wheel.rot);
@@ -1341,7 +1364,9 @@ function updateWheelBadges() {
   const items = wheelItems();
   wheel.btns.forEach((b) => {
     const c = items[+b.dataset.slot % items.length];
-    const miss = !c?.id || !badgeCommon ? 0
+    const current = !!c?.id && ui.cat?.id === c.id;
+    const miss = current ? coded.filter((i) => !i.alts?.[c.id] && !ui.cat.byCode.has(i.barcode)).length
+      : !c?.id || !badgeCommon ? 0
       : coded.filter((i) => {
         if (i.alts?.[c.id]) return false; // a replacement was approved there
         const p = badgeCommon.byCode.get(i.barcode);
@@ -1352,9 +1377,12 @@ function updateWheelBadges() {
         return ui.cat.byCode.has(i.barcode) ? c.id !== ui.cat.id : c.id === ui.cat.id;
       }).length;
     let el = b.querySelector(".store-miss");
-    if (!miss) { el?.remove(); return; }
+    const ok = !miss && current && coded.length > 0; // everything chosen is sold here
+    if (!miss && !ok) { el?.remove(); b.title = ""; return; }
     if (!el) { el = document.createElement("span"); el.className = "store-miss"; b.querySelector(".store-circle").after(el); }
-    el.textContent = `חסר ${miss}`;
+    el.classList.toggle("ok", ok);
+    el.textContent = ok ? "✓" : `חסר ${miss}`;
+    if (ok) { b.title = `כל המוצרים שבחרת נמכרים ב${c.name}`; return; }
     b.title = `${miss === 1 ? "מוצר אחד שבחרת לא נמכר" : `${miss} מוצרים שבחרת לא נמכרים`} ב${c.name}`;
   });
 }
@@ -1767,7 +1795,8 @@ const choiceOf = (key) => listChoices()[key] || ui.choices[key] || null;
 const allChoices = () => ({ ...ui.choices, ...listChoices() });
 function setChoice(key, product) {
   if (!key) return;
-  const v = product ? { code: product.code, name: product.name } : null;
+  const v = product ? { code: product.code, name: product.name,
+    ...(ui.cat && product.price > 0 && ui.cat.byCode?.get(product.code) ? { price: product.price, at: ui.cat.name } : {}) } : null;
   if (v) ui.choices[key] = v; else delete ui.choices[key];
   store.set(PREFS_KEY, { ...store.get(PREFS_KEY, {}), choices: ui.choices });
   if (canWriteList()) {
