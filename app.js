@@ -3570,6 +3570,7 @@ $("homeGrid").addEventListener("click", (e) => {
   if (!card) return;
   const id = card.dataset.open;
   if (id !== "local" && cloud?.user && id !== cloud.listId) openCloudList(id);
+  if (viewMode() !== MODE_LIST) setMode(MODE_LIST); // a list opened from home starts as a shopping list
   setView("list");
 });
 $("homeNew").addEventListener("click", () => {
