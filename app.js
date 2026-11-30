@@ -3333,14 +3333,15 @@ function renderHome() {
     // To buy, oldest first (as in the list); the cart only counted.
     const todo = items.filter((i) => !i.done).sort((a, b) => (a.sortKey || 0) - (b.sortKey || 0));
     const inCart = items.length - todo.length;
-    const shown = todo.slice(0, 10);
+    const shown = todo.slice(0, 8); // a full card shows 8 items; every full card is the same size
     const others = c.members.filter((m) => m.uid !== me);
     const amount = (i) => (i.unit === "kg" ? ` <small>${fmtKg(i.qty)} ק״ג</small>` : i.qty > 1 ? ` <small>×${i.qty}</small>` : "");
-    return `<li><button type="button" class="list-card" data-open="${escapeHtml(c.id)}">
+    const full = todo.length > shown.length;
+    return `<li><button type="button" class="list-card${full ? " full" : ""}" data-open="${escapeHtml(c.id)}">
       <h2 class="card-title">${escapeHtml(c.name)}</h2>
       ${c.items == null ? `<p class="card-muted">טוען…</p>` : !items.length ? `<p class="card-muted">רשימה ריקה</p>` : ""}
       ${shown.length ? `<ul class="card-items">${shown.map((i) => `<li><span class="card-box" aria-hidden="true"></span><span>${escapeHtml(i.name)}${amount(i)}</span></li>`).join("")}</ul>` : ""}
-      ${todo.length > shown.length ? `<p class="card-more">ועוד ${todo.length - shown.length}…</p>` : ""}
+      ${full ? `<p class="card-more" aria-label="ועוד ${todo.length - shown.length}">…</p>` : ""}
       ${inCart ? `<p class="card-done">+ ${inCart === 1 ? "פריט אחד בעגלה" : `${inCart} פריטים בעגלה`}</p>` : ""}
       ${others.length ? `<div class="card-people">${others.slice(0, 4).map((m) => avatarHtml(m, "avatar card-avatar")).join("")}` +
         `${others.length > 4 ? `<span class="avatar card-avatar avatar-letter">+${others.length - 4}</span>` : ""}</div>` : ""}
