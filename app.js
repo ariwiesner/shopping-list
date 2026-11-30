@@ -1493,10 +1493,14 @@ async function initStores() {
 // list (one list): they're added to it.
 const importSheet = $("importSheet");
 const imp = { step: "start", text: "", items: [], name: "", error: "", photo: "", busy: false };
-const intoNewList = () => backend === cloud && !!cloud?.user;
+// Importing from the home screen makes a new list (signed in); from inside a list, the items
+// are added to that list.
+let importFrom = "home";
+const intoNewList = () => backend === cloud && !!cloud?.user && importFrom === "home";
 const commitLabel = (n) => (intoNewList() ? `יצירת רשימה (${n})` : `הוספה לרשימה (${n})`);
 
 function openImport() {
+  importFrom = view;
   Object.assign(imp, { step: "start", items: [], name: "", error: "", busy: false, retry: false, lastFile: null, fallback: false });
   openSheet(importSheet);
   renderImport();
@@ -2018,7 +2022,7 @@ function openSheet(el) {
   backdrop.hidden = false;
   el.hidden = false;
   if (pendingBack) { clearTimeout(pendingBack); pendingBack = 0; sheetEntry = true; } // reuse the entry
-  else if (!sheetEntry) { history.pushState({ sheet: true }, ""); sheetEntry = true; }
+  else if (!sheetEntry) { history.pushState({ sheet: true, view }, ""); sheetEntry = true; }
 }
 function hideSheets() {
   backdrop.hidden = true;
@@ -3278,14 +3282,22 @@ function setView(v, push = true) {
     view = v;
     document.body.classList.toggle("view-home", v === "home");
     if (v === "list") {
-      if (push) history.pushState({ view: "list" }, "");
+      if (push) {
+        // A sheet that just closed (menu → another list) gives its history entry to the list.
+        if (pendingBack) { clearTimeout(pendingBack); pendingBack = 0; history.replaceState({ view: "list" }, ""); }
+        else history.pushState({ view: "list" }, "");
+      }
       window.scrollTo(0, 0);
       requestAnimationFrame(layoutWheel);
     } else watchHome();
   }
   renderHome();
 }
-window.addEventListener("popstate", () => { if (view === "list") setView("home", false); });
+// Back from a list goes home. (Closing a sheet also steps back in the history, to the list's
+// own entry: that one stays in the list.)
+window.addEventListener("popstate", () => {
+  if (view === "list" && history.state?.view !== "list" && !history.state?.sheet) setView("home", false);
+});
 function backToHome() {
   closeSheets();
   if (history.state?.view === "list") history.back(); else setView("home", false);
@@ -3351,7 +3363,7 @@ function cardHtml(c) {
     const amount = (i) => (i.unit === "kg" ? ` <small>${fmtKg(i.qty)} ק״ג</small>` : i.qty > 1 ? ` <small>×${i.qty}</small>` : "");
     const full = todo.length > shown.length;
     return `<li><button type="button" class="list-card${full ? " full" : ""}" data-open="${escapeHtml(c.id)}">
-      <h2 class="card-title">${escapeHtml(c.name)}</h2>
+      <div class="card-head"><h2 class="card-title">${escapeHtml(c.name)}</h2>${canReorder() ? GRIP : ""}</div>
       ${c.items == null ? `<p class="card-muted">טוען…</p>` : !items.length ? `<p class="card-muted">רשימה ריקה</p>` : ""}
       ${shown.length ? `<ul class="card-items">${shown.map((i) => `<li><span class="card-box" aria-hidden="true"></span><span>${escapeHtml(i.name)}${amount(i)}</span></li>`).join("")}</ul>` : ""}
       ${full ? `<p class="card-more" aria-label="ועוד ${todo.length - shown.length}">…</p>` : ""}
@@ -3361,6 +3373,8 @@ function cardHtml(c) {
     </button></li>`;
   }
 }
+const canReorder = () => !!cloud?.user && Object.keys(ui.userLists).length > 1;
+const GRIP = `<span class="card-grip" aria-hidden="true" title="גררו כדי לסדר"><svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>`;
 // My lists in the order I dragged them into (lists not placed yet: after them, as indexed).
 function orderedLists() {
   const order = ui.listOrder || [];
@@ -3376,7 +3390,8 @@ function orderedLists() {
   const cancelHold = () => { clearTimeout(hold); hold = 0; };
   grid.addEventListener("pointerdown", (e) => {
     const card = e.target.closest(".list-card");
-    if (!card || !cloud?.user || Object.keys(ui.userLists).length < 2) return;
+    if (!card || !canReorder()) return;
+    const onGrip = !!e.target.closest(".card-grip"); // the handle lifts the card at once
     startX = e.clientX; startY = e.clientY;
     cancelHold();
     hold = setTimeout(() => {
@@ -3389,7 +3404,7 @@ function orderedLists() {
       card.classList.add("card-lifted");
       drag = { id: card.dataset.open, card, ghost, dx: startX - r.left, dy: startY - r.top, target: null };
       buzz(15);
-    }, 380);
+    }, onGrip ? 0 : 380);
   });
   const move = (x, y) => {
     if (!drag) return;
