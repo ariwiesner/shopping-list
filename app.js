@@ -386,15 +386,14 @@ function render() {
   const total = items.length;
 
   todoList.innerHTML = todo.map(itemHtml).join("");
-  // Chosen products this store doesn't sell: one calm line above the list, not a warning
-  // on each item (each shows a "דומה" tag and what's priced here instead).
+  // Chosen products this store doesn't sell: said in the total's box, with the button to
+  // choose replacements (no separate box above the list).
   const gaps = storeGaps(todo);
-  const similar = gaps.filter((i) => i._price.kind !== "none").length;
-  $("storeGap").hidden = !gaps.length;
-  $("storeGap").innerHTML = !gaps.length ? ""
-    : escapeHtml(`${gaps.length === 1 ? "מוצר אחד מהרשימה לא נמכר" : `${gaps.length} מוצרים מהרשימה לא נמכרים`} ב${ui.cat.name}` +
-      (similar === gaps.length ? ". מצאנו דומים, מסומנים ב״דומה״." : similar ? `. ל־${similar} מצאנו דומים, מסומנים ב״דומה״.` : ".")) +
-      ` <button type="button" class="link-btn" id="gapChoose">לבחור תחליפים</button>`;
+  $("storeGap").hidden = true;
+  $("totalGap").hidden = !gaps.length || pricesLoading();
+  $("totalGap").innerHTML = !gaps.length ? ""
+    : `<span>${gaps.length === 1 ? "מוצר אחד לא נמכר" : `${gaps.length} מוצרים לא נמכרים`} ב${escapeHtml(ui.cat.name)} (לא בסכום)</span>` +
+      ` <button type="button" class="gap-btn" id="gapChoose">לבחור תחליפים</button>`;
   $("todoHead").hidden = !total;
   const locked = backend === cloud && isLockedNow();
   document.body.classList.toggle("locked", lockedForMe());
@@ -488,7 +487,6 @@ function renderTotal(items) {
   $("subsList").innerHTML = subs.map((i) => `<li><span>${escapeHtml(i.productName || choiceOf(kindKey(i))?.name || i.name)}</span>` +
     ` <span class="muted">←</span> <span>${escapeHtml(i._price.kind === "exact" ? i._price.product.name : "מחיר משוער")}</span> <strong>${amt((i._price.kind === "exact" ? "" : "~") + money(i._price.total))}</strong></li>`).join("");
   const notSold = items.filter((i) => i._price.kind === "none" && i._price.missingProduct).length;
-  if (notSold) notes.push(`${notSold === 1 ? "מוצר אחד לא נמכר כאן" : `${notSold} מוצרים לא נמכרים כאן`} (לא בסכום)`);
   if (noneCount - notSold) notes.push(`${noneCount - notSold === 1 ? "פריט אחד" : `${noneCount - notSold} פריטים`} בלי מחיר`);
   $("totalNote").textContent = notes.join(" · ");
 }
