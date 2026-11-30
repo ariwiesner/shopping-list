@@ -1441,3 +1441,22 @@ body.merging .list-card.card-target { outline-width: 4px; background: var(--acce
 .gap-btn { min-height: 34px; padding: 0 12px; border-radius: 99px; border: 1.5px solid var(--accent); color: var(--accent); font-size: 13px; font-weight: 800; }
 .gap-btn:active { background: var(--accent-soft); }
 @media (prefers-color-scheme: dark) { .total-gap { color: #ffcf87; } }
+
+/* Not sold here: the line and its button in the same orange, on one row */
+.total-gap { flex-wrap: nowrap; justify-content: space-between; }
+.total-gap > span { min-width: 0; }
+.gap-btn { flex: none; border-color: #f1c27d; background: #fff3dc; color: #8a4b00; min-height: 32px; padding: 0 10px; font-size: 12.5px; }
+.gap-btn:active { background: #ffe7bf; }
+@media (prefers-color-scheme: dark) { .gap-btn { background: #3a2a10; color: #ffcf87; border-color: #6b4a14; } }
+
+/* Home with no lists yet */
+.home-empty { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 48px 16px; }
+.home-empty-art { font-size: 56px; line-height: 1; }
+.home-empty strong { font-size: 19px; color: var(--text); }
+.home-empty .btn { margin-top: 8px; }
+/* One list: it sits in the first column (the right side), never centred */
+.home-grid { justify-items: stretch; }
+
+/* The home screen takes the full width (it shrank to its content and looked centred) */
+.home-view { width: 100%; box-sizing: border-box; }
+.home-grid { width: 100%; }
