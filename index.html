@@ -124,7 +124,15 @@
 
     <!-- Home: all my lists as cards. Tap one to open it; + makes a new list. -->
     <section class="home-view" id="homeView">
-      <h1 class="home-title">הרשימות שלי</h1>
+      <div class="home-head">
+        <h1 class="home-title">הרשימות שלי</h1>
+        <!-- Merge lists: turns on merge mode (drag a list onto another) -->
+        <button type="button" class="home-merge" id="homeMerge" hidden aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v4a4 4 0 0 0 4 4h4a4 4 0 0 1 4 4v4"/><path d="M18 4v4a4 4 0 0 1-4 4"/><path d="M15 17l3 3 3-3"/></svg>
+          <span>איחוד רשימות</span>
+        </button>
+      </div>
+      <p class="merge-hint" id="mergeHint" hidden>גררו רשימה אל רשימה אחרת כדי לאחד אותן <button type="button" class="link-btn" id="mergeDone">סיום</button></p>
       <ul class="home-grid" id="homeGrid"></ul>
       <div class="home-actions">
         <button type="button" class="home-import" id="homeImport" aria-label="ייבוא רשימה מוואטסאפ או מצילום">

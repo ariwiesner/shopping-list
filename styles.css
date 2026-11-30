@@ -1361,3 +1361,30 @@ body:not(.view-home) .home-actions { display: none; }
 }
 .card-grip svg { width: 18px; height: 18px; fill: currentColor; }
 .card-grip:active { background: var(--surface-2); }
+
+/* The drag handle at the bottom of each card, with the people on the list */
+.card-foot { flex: none; display: flex; align-items: center; gap: 6px; margin-top: 10px; }
+.card-foot .card-people { margin-top: 0; }
+.card-foot .card-grip { margin: 0 0 0 -6px; margin-inline-start: auto; }
+.list-card.full .card-more + .card-foot, .list-card.full .card-items + .card-foot { margin-top: auto; }
+
+/* Merge lists */
+.home-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 4px 14px; }
+.home-head .home-title { margin: 0; }
+.home-merge {
+  flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px;
+  border-radius: 99px; background: var(--accent-soft); color: var(--accent); font-weight: 800; font-size: 13.5px;
+}
+.home-merge svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.home-merge[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.home-merge[hidden], .merge-hint[hidden] { display: none; }
+.merge-hint { margin: -4px 4px 14px; padding: 10px 12px; border-radius: 14px; background: var(--accent-soft); color: var(--accent);
+  font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.merge-hint .link-btn { font-weight: 800; min-height: 36px; }
+body.merging .list-card { border: 2.5px solid var(--accent); box-shadow: 0 0 0 4px var(--accent-soft), var(--shadow); animation: merge-wiggle 1.2s ease-in-out infinite; }
+body.merging .list-card .card-title { color: var(--accent); }
+body.merging .card-grip { display: none; }
+body.merging .home-col:nth-child(2) .list-card { animation-delay: .3s; }
+@keyframes merge-wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-.6deg); } 75% { transform: rotate(.6deg); } }
+body.merging .card-ghost { animation: none; }
+body.merging .list-card.card-target { outline-width: 4px; background: var(--accent-soft); }

@@ -3290,6 +3290,7 @@ function setView(v, push = true) {
       window.scrollTo(0, 0);
       requestAnimationFrame(layoutWheel);
     } else watchHome();
+    if (v === "list") setMerging(false);
   }
   renderHome();
 }
@@ -3324,8 +3325,20 @@ function stopHome() {
   ui.summaries = {};
 }
 
+let merging = false;
+function setMerging(on) {
+  merging = !!on && canReorder();
+  document.body.classList.toggle("merging", merging);
+  $("homeMerge").setAttribute("aria-pressed", String(merging));
+  $("mergeHint").hidden = !merging;
+}
+$("homeMerge").addEventListener("click", () => { setMerging(!merging); buzz(8); });
+$("mergeDone").addEventListener("click", () => setMerging(false));
+
 function renderHome() {
   if (view !== "home") return;
+  $("homeMerge").hidden = !canReorder();
+  if (merging && !canReorder()) setMerging(false);
   const me = cloud?.user?.uid;
   const cards = cloud?.user
     ? orderedLists().map(([id, name]) => {
@@ -3363,13 +3376,13 @@ function cardHtml(c) {
     const amount = (i) => (i.unit === "kg" ? ` <small>${fmtKg(i.qty)} ק״ג</small>` : i.qty > 1 ? ` <small>×${i.qty}</small>` : "");
     const full = todo.length > shown.length;
     return `<li><button type="button" class="list-card${full ? " full" : ""}" data-open="${escapeHtml(c.id)}">
-      <div class="card-head"><h2 class="card-title">${escapeHtml(c.name)}</h2>${canReorder() ? GRIP : ""}</div>
+      <h2 class="card-title">${escapeHtml(c.name)}</h2>
       ${c.items == null ? `<p class="card-muted">טוען…</p>` : !items.length ? `<p class="card-muted">רשימה ריקה</p>` : ""}
       ${shown.length ? `<ul class="card-items">${shown.map((i) => `<li><span class="card-box" aria-hidden="true"></span><span>${escapeHtml(i.name)}${amount(i)}</span></li>`).join("")}</ul>` : ""}
       ${full ? `<p class="card-more" aria-label="ועוד ${todo.length - shown.length}">…</p>` : ""}
       ${inCart ? `<p class="card-done">+ ${inCart === 1 ? "פריט אחד בעגלה" : `${inCart} פריטים בעגלה`}</p>` : ""}
-      ${others.length ? `<div class="card-people">${others.slice(0, 4).map((m) => avatarHtml(m, "avatar card-avatar")).join("")}` +
-        `${others.length > 4 ? `<span class="avatar card-avatar avatar-letter">+${others.length - 4}</span>` : ""}</div>` : ""}
+      ${others.length || canReorder() ? `<div class="card-foot">${others.length ? `<div class="card-people">${others.slice(0, 4).map((m) => avatarHtml(m, "avatar card-avatar")).join("")}` +
+        `${others.length > 4 ? `<span class="avatar card-avatar avatar-letter">+${others.length - 4}</span>` : ""}</div>` : ""}${canReorder() ? GRIP : ""}</div>` : ""}
     </button></li>`;
   }
 }
@@ -3404,7 +3417,7 @@ function orderedLists() {
       card.classList.add("card-lifted");
       drag = { id: card.dataset.open, card, ghost, dx: startX - r.left, dy: startY - r.top, target: null };
       buzz(15);
-    }, onGrip ? 0 : 380);
+    }, onGrip ? 0 : merging ? 150 : 380);
   });
   const move = (x, y) => {
     if (!drag) return;
@@ -3436,6 +3449,7 @@ function orderedLists() {
     target?.classList.remove("card-target");
     justDropped = true; setTimeout(() => { justDropped = false; }, 300);
     if (!target) return;
+    if (merging) return askMerge(id, target.dataset.open);
     const ids = orderedLists().map(([x]) => x);
     const to = ids.indexOf(target.dataset.open);
     ids.splice(ids.indexOf(id), 1);
@@ -3451,7 +3465,32 @@ function orderedLists() {
   grid.addEventListener("click", (e) => { if (justDropped) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 })();
 
+// Merge: "A" into "B" (B keeps its name, people and settings). Then A is deleted when it's
+// mine, or I leave it when it's someone else's (their list stays as it was).
+function askMerge(fromId, toId) {
+  const name = (id) => ui.summaries[id]?.name || ui.userLists[id] || "הרשימה";
+  const from = name(fromId), to = name(toId);
+  cloud.isOwnerOf(fromId).then((mine) => {
+    askConfirm(`לאחד את "${from}" לתוך "${to}"?`,
+      `כל הפריטים מ"${from}" יעברו ל"${to}". פריט שכבר יש ב"${to}" יקבל את הכמות של שניהם. ` +
+        (mine ? `אחר כך "${from}" תימחק, גם אצל מי שמשותף בה.` : `"${from}" שייכת למישהו אחר, אז היא לא תימחק: רק תצא/י ממנה.`),
+      "איחוד", async () => {
+        try {
+          const { merged, added } = await cloud.mergeLists(fromId, toId);
+          if (mine) await cloud.deleteList(fromId); else await cloud.leaveList(fromId);
+          delete ui.userLists[fromId];
+          if (cloud.listId === fromId || !cloud.listId) openCloudList(toId);
+          track("lists_merge", { items: merged + added });
+          setMerging(false);
+          showToast(`הרשימות אוחדו: ${added === 1 ? "נוסף פריט אחד" : `נוספו ${added} פריטים`}${merged ? `, ל־${merged === 1 ? "פריט אחד" : `${merged} פריטים`} הכמות גדלה` : ""}`, false);
+          renderHome();
+        } catch (e) { fail(e); }
+      });
+  }).catch(fail);
+}
+
 $("homeGrid").addEventListener("click", (e) => {
+  if (merging) return;
   const card = e.target.closest("[data-open]");
   if (!card) return;
   const id = card.dataset.open;
