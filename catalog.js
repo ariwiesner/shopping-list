@@ -578,7 +578,11 @@ export function withAlt(cat, item) {
 export function priceItem(cat, item, choice, opts = {}) {
   const it2 = withAlt(cat, item);
   if (it2 !== item) return { ...priceItem(cat, it2, null, opts), alt: true };
-  const p = priceItemByKg(cat, item, choice, opts);
+  let p = priceItemByKg(cat, item, choice, opts);
+  // A chosen product this store doesn't sell: no automatic stand-in. It's "not sold here"
+  // (and left out of the total); the closest product is kept as `nearest`, offered first
+  // when the user picks one for this store. (Loose produce found by name isn't missing.)
+  if (p.missingProduct && p.kind !== "none") p = { kind: "none", total: 0, missingProduct: true, nearest: p.product || null };
   if (!p.weighted || p.kind === "manual" || p.kind === "none") return p;
   const per = item.unit === "kg" ? null : unitKg(item.name) || unitKg(p.product?.name || "");
   if (!per) return { ...p, byKg: true, kg: item.qty || 1 };

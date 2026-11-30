@@ -310,6 +310,10 @@ function priceLine(it) {
       : p.count > 1 ? `<span class="muted">·&nbsp;${p.count}&nbsp;סוגים</span>` : "";
     return `<div class="item-price est">${amt("~" + money(p.total))}${p.weighted && p.byKg && it.qty === 1 && it.unit !== "kg" ? " לק״ג" : ""}${qtyNote} ${note}</div>`;
   }
+  if (p.missingProduct) {
+    return `<div class="item-price none">לא נמכר ב${escapeHtml(ui.cat.name)}</div>` +
+      `<div class="item-alt">הקישו כדי לבחור מוצר אחר ב${escapeHtml(ui.cat.name)}</div>`;
+  }
   return `<div class="item-price none">${it.barcode ? "לא נמכר" : "לא נמצא"} ב${escapeHtml(ui.cat.name)}</div>`;
 }
 
@@ -483,7 +487,9 @@ function renderTotal(items) {
   $("subsList").hidden = !subs.length || !ui.subsOpen;
   $("subsList").innerHTML = subs.map((i) => `<li><span>${escapeHtml(i.productName || choiceOf(kindKey(i))?.name || i.name)}</span>` +
     ` <span class="muted">←</span> <span>${escapeHtml(i._price.kind === "exact" ? i._price.product.name : "מחיר משוער")}</span> <strong>${amt((i._price.kind === "exact" ? "" : "~") + money(i._price.total))}</strong></li>`).join("");
-  if (noneCount) notes.push(`${noneCount === 1 ? "פריט אחד" : `${noneCount} פריטים`} בלי מחיר`);
+  const notSold = items.filter((i) => i._price.kind === "none" && i._price.missingProduct).length;
+  if (notSold) notes.push(`${notSold === 1 ? "מוצר אחד לא נמכר כאן" : `${notSold} מוצרים לא נמכרים כאן`} (לא בסכום)`);
+  if (noneCount - notSold) notes.push(`${noneCount - notSold === 1 ? "פריט אחד" : `${noneCount - notSold} פריטים`} בלי מחיר`);
   $("totalNote").textContent = notes.join(" · ");
 }
 
@@ -2360,6 +2366,14 @@ function pickerPrice(p) {
   return `${amt(money(p.price))}<small>${use.club ? "💳" : "🏷️"} ${escapeHtml(dealText(use))}${use.club && !isClubMember(ui.cat?.id) ? " למועדון" : ""}</small>`;
 }
 
+// The item's own product isn't sold in this store (no replacement approved here yet, or one
+// is): its price info, with `nearest` (the most similar product here). Else null.
+function missingHere(it) {
+  if (!ui.cat || !it?.barcode || ui.cat.byCode.has(it.barcode)) return null;
+  const p = priceItem(ui.cat, { ...it, alts: null }, choiceOf(kindKey(it)), {});
+  return p.missingProduct ? p : null;
+}
+
 function renderProducts() {
   // What to list: the search box; else the name. An item that already is a product
   // ("חלב 3% תנובה") lists its kind ("חלב"), so the other options show too.
@@ -2380,11 +2394,16 @@ function renderProducts() {
   const own = searching ? norm(base).split(" ").filter((w) => w.length > 1 && !/\d/.test(w)).map(stem) : [];
   const isIt = (p) => (own.length && norm(p.name).split(" ").some((w) => own.includes(stem(w))) ? 1 : 0);
   const results = [...seen.values()].sort((a, b) => isIt(b) - isIt(a) || whole(b) - whole(a) || a.price - b.price).slice(0, 40);
-  const sel = editProduct?.code;
+  // The item's product isn't sold here: picking one is for this store only (a replacement),
+  // and the most similar product comes first.
+  const here = cur && missingHere(cur);
+  const altHere = cur?.alts?.[ui.cat.id];
+  const sel = here ? altHere?.code || null : editProduct?.code;
   const selected = sel && ui.cat.byCode.get(sel);
+  const nearest = here && !selected ? here.nearest : null;
   // The product chosen now comes first, whatever is searched; then "let the app decide";
   // then the other options.
-  const list = results.filter((p) => p !== selected);
+  const list = results.filter((p) => p !== selected && p.code !== nearest?.code);
   // Let the app decide: the clearly-meant product, or else a typical price.
   const auto = ui.cat && resolve(ui.cat, base);
   // Otherwise the common price of the matching products (their middle price).
@@ -2394,12 +2413,20 @@ function renderProducts() {
       <span class="product-name">${escapeHtml(p.name)}${p.brand ? `<small>${escapeHtml(p.brand)}</small>` : ""}</span>
       <span class="product-price">${pickerPrice(p)}${p.weighted ? "<small>לק״ג</small>" : ""}</span>
     </button></li>`;
-  $("productList").innerHTML = (selected ? row(selected) : "") + `
+  const nearRow = (p) => `
+    <li class="products-note">${escapeHtml(cur.productName || cur.name)} לא נמכר ב${escapeHtml(ui.cat.name)}. המוצר הכי דומה:</li>
+    <li><button type="button" class="product nearest" data-code="${escapeHtml(p.code)}" role="option" aria-selected="false">
+      <span class="product-name">${escapeHtml(p.name)}<small class="near-tag">הכי דומה</small></span>
+      <span class="product-price">${pickerPrice(p)}${p.weighted ? "<small>לק״ג</small>" : ""}</span>
+    </button></li>
+    <li class="products-note">או מוצר אחר:</li>`;
+  $("productList").innerHTML = (here && !selected && !nearest ? `<li class="products-note">${escapeHtml(cur.productName || cur.name)} לא נמכר ב${escapeHtml(ui.cat.name)}. בחרו מוצר אחר:</li>` : "") +
+    (selected ? row(selected) : "") + (nearest ? nearRow(nearest) : "") + (here ? "" : `
     <li><button type="button" class="product${!sel ? " selected" : ""}" data-code="" role="option" aria-selected="${!sel}">
       <span class="product-name">${auto ? `אוטומטי — ${escapeHtml(auto.name)}` : "לא משנה איזה — לפי הערכה"}</span>
       <span class="product-price${auto ? "" : " muted"}">${auto ? amt(money(auto.price)) + (auto.weighted ? "<small>לק״ג</small>" : "")
         : typical ? amt("~" + money(typical.price)) + "<small>מחיר נפוץ</small>" : "מחיר נפוץ"}</span>
-    </button></li>` +
+    </button></li>`) +
     list.map(row).join("") +
     (q && !results.length ? `<li class="products-empty">לא מצאנו מוצרים בשם הזה</li>` : "");
 }
@@ -2472,7 +2499,11 @@ $("editForm").addEventListener("submit", (e) => {
     const fields = { name: capitalize(name), qty: editQty, unit: editUnit };
     const price = parseFloat($("editPrice").value);
     fields.price = price > 0 && price <= 5000 ? Math.round(price * 100) / 100 : null;
-    if (ui.cat) {
+    if (ui.cat && missingHere(it)) {
+      // The item's product isn't sold here: what's picked is this store's replacement only;
+      // the item keeps its product everywhere else.
+      if (editPicked && editProduct) fields.alts = { ...(it.alts || {}), [ui.cat.id]: { code: editProduct.code, name: editProduct.name } };
+    } else if (ui.cat) {
       // Link the chosen product to the item (shared with everyone on the list), and
       // remember it for this item name so next time "גבינה" means the same cheese.
       fields.barcode = editProduct?.code || null;
