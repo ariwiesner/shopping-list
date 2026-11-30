@@ -1322,3 +1322,18 @@ body:not(.view-home) .home-actions { display: none; }
 }
 .home-import svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .home-fab:active, .home-import:active { transform: scale(.94); }
+
+/* Cards: one line per item (long names end in …), and a list longer than the card shows the
+   same full-size card with … at the bottom. Short lists stay short. */
+.home-grid { columns: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+.home-grid > li { margin-bottom: 0; min-width: 0; }
+.list-card { display: flex; flex-direction: column; }
+.list-card.full { height: 340px; }
+.card-items { min-height: 0; overflow: hidden; }
+.card-items li > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: none; }
+.card-more { margin: 2px 22px 0; font-size: 18px; line-height: 1; letter-spacing: 1px; }
+.list-card.full .card-more { margin-top: auto; padding-top: 4px; }
+.card-done, .card-people { flex: none; }
+.list-card.full .card-more { margin-top: 2px; }
+.list-card.full .card-more + * { margin-top: auto; }
