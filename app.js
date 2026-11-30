@@ -1388,7 +1388,7 @@ function updateWheelBadges() {
         return ui.cat.byCode.has(i.barcode) ? c.id !== ui.cat.id : c.id === ui.cat.id;
       }).length;
     let el = b.querySelector(".store-miss");
-    const ok = !miss && current && coded.length > 0; // everything chosen is sold here
+    const ok = false; // nothing missing: no bubble at all
     if (!miss && !ok) { el?.remove(); b.title = ""; return; }
     if (!el) { el = document.createElement("span"); el.className = "store-miss"; b.querySelector(".store-circle").after(el); }
     el.classList.toggle("ok", ok);
