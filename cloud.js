@@ -326,6 +326,37 @@ export async function createCloud(config) {
     // Delete one of my lists for everyone (owner). Order matters for the database rules:
     // items first (while I'm still a member), then invites and other members, then the
     // list and my own membership; finally it leaves my list index.
+    // Merge one list into another: every item of `fromId` goes to `toId`; an item that's
+    // already on it (same name, not in the cart) gets the amounts added up. The source list
+    // itself is left as it is (the caller deletes it or leaves it).
+    async mergeLists(fromId, toId) {
+      const [src, dst] = await Promise.all([
+        getDocs(collection(db, "lists", fromId, "items")), getDocs(collection(db, "lists", toId, "items"))]);
+      const key = (it) => `${String(it.name || "").trim().toLowerCase()}|${it.unit || ""}`;
+      const open = new Map(dst.docs.map(fromDoc).filter((i) => !i.done).map((i) => [key(i), i]));
+      const ops = [];
+      let merged = 0, added = 0;
+      const base = Date.now();
+      src.docs.map(fromDoc).forEach((it, k) => {
+        const same = !it.done && open.get(key(it));
+        if (same) {
+          merged++;
+          same.qty = Math.min(Math.round((same.qty + it.qty) * 10) / 10, 999);
+          ops.push((b) => b.update(doc(db, "lists", toId, "items", same.id), { qty: same.qty, ...stamp() }));
+        } else {
+          added++;
+          const id = doc(collection(db, "lists", toId, "items")).id;
+          const data = itemData({ ...it, sortKey: base + k });
+          ops.push((b) => b.set(doc(db, "lists", toId, "items", id), data));
+        }
+      });
+      for (let k = 0; k < ops.length; k += 400) {
+        const b = writeBatch(db);
+        ops.slice(k, k + 400).forEach((op) => op(b));
+        await b.commit();
+      }
+      return { merged, added };
+    },
     async deleteList(id) {
       if (id === listId) closeList();
       const ref = doc(db, "lists", id);
