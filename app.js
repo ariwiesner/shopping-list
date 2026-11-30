@@ -514,7 +514,10 @@ const storeChoice = () => (lockedForMe() ? prefs.store || ui.list?.store : (back
 // wheel, prices, totals and "where is it cheapest"). Before the switch existed, the mode followed
 // the store picked on this device: a chain meant comparing, "no store" (or nothing) a plain list.
 const MODE_LIST = "list", MODE_COMPARE = "compare";
-let sessionMode = MODE_LIST; // the app always opens on the shopping list
+// The app opens on the shopping list; a refresh keeps what was shown (this tab's session).
+const sessionGet = (k) => { try { return sessionStorage.getItem(k); } catch (_) { return null; } };
+const sessionSet = (k, v) => { try { sessionStorage.setItem(k, v); } catch (_) {} };
+let sessionMode = sessionGet("basket.mode") === MODE_COMPARE ? MODE_COMPARE : MODE_LIST;
 const viewMode = () => sessionMode;
 const knownChain = (id) => !!id && id !== NO_STORE && (!ui.chains.length || ui.chains.some((c) => c.id === id));
 // When comparing there's always a store: the list's (or this device's) choice, else the last
@@ -526,6 +529,7 @@ function setMode(mode) {
   if (mode === viewMode()) return;
   track("view_mode", { mode });
   sessionMode = mode;
+  sessionSet("basket.mode", mode);
   buzz(8);
   // A short fade, so the change of page is seen.
   const c = $("content");
@@ -3342,6 +3346,7 @@ ui.summaries = {};
 function setView(v, push = true) {
   if (v !== view) {
     view = v;
+    sessionSet("basket.view", v);
     document.body.classList.toggle("view-home", v === "home");
     if (v === "list") {
       if (push) {
@@ -3355,6 +3360,12 @@ function setView(v, push = true) {
     if (v === "list") setMerging(false);
   }
   renderHome();
+}
+// After a refresh inside a list: stay in it (the open list is the last one opened).
+if (sessionGet("basket.view") === "list") {
+  view = "list";
+  document.body.classList.remove("view-home");
+  if (history.state?.view !== "list") history.pushState({ view: "list" }, "");
 }
 // Back from a list goes home. (Closing a sheet also steps back in the history, to the list's
 // own entry: that one stays in the list.)
@@ -3412,7 +3423,10 @@ function renderHome() {
     : [{ id: "local", name: listName(), items: ui.items, members: [] }];
   const grid = $("homeGrid");
   if (!cards.length) {
-    grid.innerHTML = `<li class="home-empty">עוד אין רשימות. הקישו על + כדי ליצור את הראשונה.</li>`;
+    grid.innerHTML = `<li class="home-empty"><div class="home-empty-art" aria-hidden="true">🛒</div>
+      <strong>עוד אין לך רשימות</strong><span>צרו את רשימת הקניות הראשונה שלכם</span>
+      <button type="button" class="btn primary" id="homeEmptyNew">➕ רשימה חדשה</button></li>`;
+    $("homeEmptyNew").addEventListener("click", () => $("homeNew").click());
     return;
   }
   // Two columns, each card going under the shorter one (like a notes app), so a short card
