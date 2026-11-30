@@ -3328,7 +3328,20 @@ function renderHome() {
     grid.innerHTML = `<li class="home-empty">עוד אין רשימות. הקישו על + כדי ליצור את הראשונה.</li>`;
     return;
   }
-  grid.innerHTML = cards.map((c) => {
+  // Two columns, each card going under the shorter one (like a notes app), so a short card
+  // never leaves a gap beside a long one. Heights are estimated from what each card shows.
+  const cols = [[], []], h = [0, 0];
+  cards.forEach((c) => {
+    const todo = (c.items || []).filter((i) => !i.done).length;
+    const est = todo > 8 ? 340 : 70 + Math.max(1, todo) * 26 + ((c.items || []).some((i) => i.done) ? 26 : 0);
+    const k = h[0] <= h[1] ? 0 : 1;
+    cols[k].push(c); h[k] += est + 12;
+  });
+  grid.innerHTML = cols.map((col) => `<li class="home-col"><ul>${col.map(cardHtml).join("")}</ul></li>`).join("");
+}
+function cardHtml(c) {
+  const me = cloud?.user?.uid;
+  {
     const items = c.items || [];
     // To buy, oldest first (as in the list); the cart only counted.
     const todo = items.filter((i) => !i.done).sort((a, b) => (a.sortKey || 0) - (b.sortKey || 0));
@@ -3346,7 +3359,7 @@ function renderHome() {
       ${others.length ? `<div class="card-people">${others.slice(0, 4).map((m) => avatarHtml(m, "avatar card-avatar")).join("")}` +
         `${others.length > 4 ? `<span class="avatar card-avatar avatar-letter">+${others.length - 4}</span>` : ""}</div>` : ""}
     </button></li>`;
-  }).join("");
+  }
 }
 $("homeGrid").addEventListener("click", (e) => {
   const card = e.target.closest("[data-open]");

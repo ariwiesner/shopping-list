@@ -1337,3 +1337,8 @@ body:not(.view-home) .home-actions { display: none; }
 .card-done, .card-people { flex: none; }
 .list-card.full .card-more { margin-top: 2px; }
 .list-card.full .card-more + * { margin-top: auto; }
+/* Two independent columns (no gaps under short cards) */
+.home-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+.home-col { min-width: 0; }
+.home-col > ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.home-col > ul > li { min-width: 0; }
