@@ -472,7 +472,7 @@ function renderTotal(items) {
   $("totalGeneralText").textContent = general === 1 ? "פריט אחד כללי במחיר משוער -" : `${general} פריטים כלליים במחיר משוער -`;
   ui.listSum = { total: sum, est: estCount, club: items.some((i) => i._price.deal?.applied && i._price.deal.club) };
   $("totalStore").textContent = ui.cat ? ui.cat.name : "רשימה";
-  $("totalAmount").textContent = (estCount ? "~" : "") + money(sum);
+  $("totalAmount").textContent = money(sum); // the label already says "משוער"
   const notes = [];
   if (saved >= 0.5) notes.push(`🏷️ כולל מבצעים: חוסכים ${ltr(money(saved))}`);
   if (inCart) notes.push(`בעגלה: ${ltr(money(inCart))}`);

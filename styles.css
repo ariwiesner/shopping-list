@@ -1497,3 +1497,8 @@ body.merging .list-card.card-target { outline-width: 4px; background: var(--acce
 .list .item-del::after { content: ""; position: absolute; inset: -6px -6px -2px; } /* easier to tap */
 .list .item-main { align-self: center; }
 .item-name { font-size: 16px; }
+
+/* The total: one clean line, the label and the amount together in the same color */
+.total-row { justify-content: flex-start; align-items: baseline; gap: 6px; flex-wrap: wrap; font-size: 15px; font-weight: 700; color: var(--text); }
+.total-row > span:first-child::after { content: ":"; }
+.total-row strong, .total-row #totalAmount { font-size: 18px; font-weight: 800; color: var(--text); letter-spacing: 0; }
