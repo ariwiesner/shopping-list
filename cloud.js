@@ -163,6 +163,10 @@ export async function createCloud(config) {
     setActive(id) {
       return setDoc(userRef(), { activeListId: id }, { merge: true });
     },
+    // The order of my lists on the home screen (mine only; dragged by hand).
+    setListOrder(ids) {
+      return setDoc(userRef(), { listOrder: ids }, { merge: true });
+    },
     indexList(id, name) {
       return setDoc(userRef(), { activeListId: id, lists: { [id]: name || "רשימה" } }, { merge: true });
     },

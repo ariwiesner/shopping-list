@@ -3316,7 +3316,7 @@ function renderHome() {
   if (view !== "home") return;
   const me = cloud?.user?.uid;
   const cards = cloud?.user
-    ? Object.entries(ui.userLists).map(([id, name]) => {
+    ? orderedLists().map(([id, name]) => {
         const s = ui.summaries[id];
         // The open list is already loaded: use it (it's the freshest).
         const items = id === cloud.listId && ui.list?.id === id ? ui.items : s?.items;
@@ -3361,6 +3361,81 @@ function cardHtml(c) {
     </button></li>`;
   }
 }
+// My lists in the order I dragged them into (lists not placed yet: after them, as indexed).
+function orderedLists() {
+  const order = ui.listOrder || [];
+  const at = (id) => { const k = order.indexOf(id); return k < 0 ? 1e6 : k; };
+  return Object.entries(ui.userLists).map((e, k) => [e, k]).sort((a, b) => at(a[0][0]) - at(b[0][0]) || a[1] - b[1]).map(([e]) => e);
+}
+
+// Reordering the cards: press and hold a card until it lifts, drag it over another card and
+// let go: it takes that card's place. A quick swipe still scrolls; a tap still opens.
+(function dragCards() {
+  const grid = $("homeGrid");
+  let hold = 0, drag = null, startX = 0, startY = 0, justDropped = false;
+  const cancelHold = () => { clearTimeout(hold); hold = 0; };
+  grid.addEventListener("pointerdown", (e) => {
+    const card = e.target.closest(".list-card");
+    if (!card || !cloud?.user || Object.keys(ui.userLists).length < 2) return;
+    startX = e.clientX; startY = e.clientY;
+    cancelHold();
+    hold = setTimeout(() => {
+      hold = 0;
+      const r = card.getBoundingClientRect();
+      const ghost = card.cloneNode(true);
+      ghost.classList.add("card-ghost");
+      Object.assign(ghost.style, { width: r.width + "px", height: r.height + "px", left: r.left + "px", top: r.top + "px" });
+      document.body.append(ghost);
+      card.classList.add("card-lifted");
+      drag = { id: card.dataset.open, card, ghost, dx: startX - r.left, dy: startY - r.top, target: null };
+      buzz(15);
+    }, 380);
+  });
+  const move = (x, y) => {
+    if (!drag) return;
+    drag.ghost.style.left = x - drag.dx + "px";
+    drag.ghost.style.top = y - drag.dy + "px";
+    const over = document.elementFromPoint(x, y)?.closest(".list-card:not(.card-ghost)");
+    const target = over && over !== drag.card ? over : null;
+    if (target !== drag.target) {
+      drag.target?.classList.remove("card-target");
+      target?.classList.add("card-target");
+      drag.target = target;
+      if (target) buzz(4);
+    }
+  };
+  grid.addEventListener("pointermove", (e) => {
+    if (hold && Math.hypot(e.clientX - startX, e.clientY - startY) > 8) cancelHold(); // scrolling, not holding
+    move(e.clientX, e.clientY);
+  });
+  // While a card is lifted the page must not scroll under the finger.
+  grid.addEventListener("touchmove", (e) => { if (drag) { e.preventDefault(); move(e.touches[0].clientX, e.touches[0].clientY); } }, { passive: false });
+  grid.addEventListener("contextmenu", (e) => { if (drag || hold) e.preventDefault(); });
+  const end = () => {
+    cancelHold();
+    if (!drag) return;
+    const { id, card, ghost, target } = drag;
+    drag = null;
+    ghost.remove();
+    card.classList.remove("card-lifted");
+    target?.classList.remove("card-target");
+    justDropped = true; setTimeout(() => { justDropped = false; }, 300);
+    if (!target) return;
+    const ids = orderedLists().map(([x]) => x);
+    const to = ids.indexOf(target.dataset.open);
+    ids.splice(ids.indexOf(id), 1);
+    ids.splice(to, 0, id);
+    ui.listOrder = ids;
+    renderHome();
+    cloud.setListOrder(ids).catch(fail);
+    track("lists_reorder");
+  };
+  document.addEventListener("pointerup", end);
+  document.addEventListener("pointercancel", () => { if (!drag) cancelHold(); });
+  document.addEventListener("touchend", end);
+  grid.addEventListener("click", (e) => { if (justDropped) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+})();
+
 $("homeGrid").addEventListener("click", (e) => {
   const card = e.target.closest("[data-open]");
   if (!card) return;
@@ -3459,7 +3534,7 @@ async function enterCloud() {
   greeting();
   showScreen("app");
   try {
-    cloud.watchUser((data) => { ui.userLists = data.lists || {}; if (view === "home") watchHome(); renderHome(); });
+    cloud.watchUser((data) => { ui.userLists = data.lists || {}; ui.listOrder = data.listOrder || []; if (view === "home") watchHome(); renderHome(); });
     const data = await cloud.getUserData();
     let id = null;
 

@@ -1342,3 +1342,12 @@ body:not(.view-home) .home-actions { display: none; }
 .home-col { min-width: 0; }
 .home-col > ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 .home-col > ul > li { min-width: 0; }
+
+/* Reordering cards: the lifted card follows the finger; its place and the target are marked */
+.list-card { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.card-ghost {
+  position: fixed; z-index: 50; margin: 0; pointer-events: none;
+  transform: rotate(-2deg) scale(1.04); box-shadow: 0 16px 40px rgba(0, 0, 0, .28); opacity: .95;
+}
+.list-card.card-lifted { opacity: .35; border-style: dashed; }
+.list-card.card-target { outline: 3px solid var(--accent); outline-offset: 2px; }
