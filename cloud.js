@@ -229,6 +229,20 @@ export async function createCloud(config) {
       return id;
     },
 
+    // A list's summary for the home screen: its name, items and who's on it, kept live.
+    // Returns a function that stops it. cb({ lost: true }) when I'm no longer on the list.
+    watchSummary(id, cb) {
+      const data = { name: null, items: null, members: [] };
+      const emit = () => cb({ ...data });
+      const warn = (e) => { if (e.code === "permission-denied") cb({ lost: true }); else console.warn(e); };
+      const stops = [
+        onSnapshot(listRef(id), (s) => { data.name = s.data()?.name ?? null; emit(); }, warn),
+        onSnapshot(collection(db, "lists", id, "items"), (s) => { data.items = s.docs.map(fromDoc); emit(); }, warn),
+        onSnapshot(collection(db, "lists", id, "members"), (s) => { data.members = s.docs.map((d) => d.data()); emit(); }, warn),
+      ];
+      return () => stops.forEach((f) => f());
+    },
+
     open(id, h) {
       closeList();
       listId = id;
