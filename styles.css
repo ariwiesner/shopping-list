@@ -1388,3 +1388,44 @@ body.merging .home-col:nth-child(2) .list-card { animation-delay: .3s; }
 @keyframes merge-wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-.6deg); } 75% { transform: rotate(.6deg); } }
 body.merging .card-ghost { animation: none; }
 body.merging .list-card.card-target { outline-width: 4px; background: var(--accent-soft); }
+
+/* ---------- Review 2 ---------- */
+/* Substitute: "במקום" / "כאן" on two lines, the price difference, and a real button */
+.item-alt.alt-two { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }
+.alt-at { font-size: 11px; }
+.alt-up { color: #b3261e; font-weight: 700; }
+.alt-down { color: var(--accent); font-weight: 700; }
+.alt-swap.btn-like {
+  display: inline-flex; align-items: center; margin: 4px 0 0; padding: 0 12px; min-height: 30px;
+  border: 1.5px solid var(--accent); border-radius: 99px; color: var(--accent); font-size: 12.5px; font-weight: 800;
+}
+.alt-swap.btn-like:active { background: var(--accent-soft); }
+@media (prefers-color-scheme: dark) { .alt-up { color: #ff8a80; } }
+
+/* "כולל 2 תחליפים" by the total, and the list it opens */
+.subs-tag {
+  display: inline-flex; align-items: center; margin: 4px 0 2px; padding: 0 10px; min-height: 28px;
+  border-radius: 99px; background: #fff3dc; color: #8a4b00; border: 1px solid #f1c27d; font-size: 12.5px; font-weight: 800;
+}
+.subs-tag[hidden], .subs-list[hidden] { display: none; }
+.subs-list { list-style: none; margin: 4px 0 2px; padding: 8px 10px; border-radius: 12px; background: var(--surface-2); font-size: 12.5px; display: flex; flex-direction: column; gap: 4px; }
+.subs-list strong { margin-inline-start: auto; }
+.subs-list li { display: flex; gap: 4px; flex-wrap: wrap; align-items: baseline; }
+@media (prefers-color-scheme: dark) { .subs-tag { background: #3a2a10; color: #ffcf87; border-color: #6b4a14; } }
+
+/* ✓ on the current chain when everything chosen is sold there */
+.store-miss.ok { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+
+/* The wheel without a CSS mask (some phones stop drawing masked layers, leaving the wheel
+   empty): the edges fade with overlays instead. */
+.wheel { -webkit-mask-image: none; mask-image: none; }
+.wheel-wrap::before, .wheel-wrap::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 56px; z-index: 150; pointer-events: none;
+}
+.wheel-wrap::before { right: 16px; background: linear-gradient(to left, var(--bg), transparent); }
+.wheel-wrap::after { left: 16px; background: linear-gradient(to right, var(--bg), transparent); }
+.wheel-nav { z-index: 160; }
+
+/* The mode tab not selected: wide enough for its word ("השוואה") */
+.mode-switch button[aria-selected="false"] { flex: 0 0 auto; padding: 0 12px; }
+.mode-switch button[aria-selected="true"] { flex: 1 1 auto; }
