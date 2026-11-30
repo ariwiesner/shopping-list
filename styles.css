@@ -1460,3 +1460,19 @@ body.merging .list-card.card-target { outline-width: 4px; background: var(--acce
 /* The home screen takes the full width (it shrank to its content and looked centred) */
 .home-view { width: 100%; box-sizing: border-box; }
 .home-grid { width: 100%; }
+
+/* Lines in the total's box: the text and its button flow together, in one color */
+.total-gap { display: block; }
+.total-gap, .total-general { margin: 6px 0 0; font-size: 13px; font-weight: 700; line-height: 1.7; }
+.total-general { color: var(--accent); }
+.total-general[hidden] { display: none; }
+.line-btn {
+  display: inline; padding: 1px 8px; margin: 0; border-radius: 99px; min-height: 0;
+  border: 1.5px solid currentColor; background: transparent; color: inherit;
+  font: inherit; font-weight: 800; white-space: nowrap; vertical-align: baseline;
+}
+.line-btn:active { background: color-mix(in srgb, currentColor 12%, transparent); }
+.total-gap .gap-btn { display: inline; min-height: 0; padding: 1px 8px; font-size: inherit; border-color: currentColor; background: transparent; color: inherit; }
+/* A comfortable tap area without changing the line */
+.line-btn { position: relative; }
+.line-btn::after { content: ""; position: absolute; inset: -10px -4px; }
