@@ -1263,3 +1263,8 @@ body.prices-loading .wheel .store.top .store-circle { animation: wheel-pulse 1s 
 .chains-btn { min-height: 32px; padding: 0 12px; position: relative; }
 .chains-btn::after { content: ""; position: absolute; inset: -6px -4px; }
 .stores-head { margin-bottom: 20px; }
+/* Smaller "כל הרשתות" (the tap area stays 44px), and the top store's "חסר 2" moved down
+   inside the wheel so nothing covers or cuts it */
+.chains-btn { min-height: 26px; padding: 0 10px; font-size: 12px; }
+.chains-btn::after { inset: -9px -4px; }
+.wheel .store.top .store-miss { top: 18px; }
