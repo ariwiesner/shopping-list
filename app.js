@@ -1340,7 +1340,7 @@ function layoutWheel() {
     const x = cx + WHEEL.radius * Math.sin(a);
     const y = WHEEL.top + WHEEL.radius * (1 - Math.cos(a));
     const near = Math.max(0, 1 - Math.abs(d));       // 1 at the top, 0 one step away
-    const scale = 0.72 + 0.5 * near;
+    const scale = 0.74 + 0.36 * near; // the store at the top a little bigger than the rest
     el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%) scale(${scale.toFixed(3)})`;
     // Every store that fits in the wheel is shown in full (wide screens show more of them);
     // the edges fade out (the mask), so it's clear the wheel goes on.
