@@ -393,6 +393,7 @@ function render() {
     : "🔒 הרשימה נעולה: רק את/ה יכול/ה לשנות פריטים. השאר יכולים לסמן מה בעגלה.";
   $("todoCount").textContent = todo.length;
   doneList.innerHTML = done.map(itemHtml).join("");
+  renderHome();
 
   emptyState.hidden = total > 0;
   doneSection.hidden = done.length === 0;
@@ -1714,6 +1715,7 @@ async function commitImport() {
       const id = await cloud.createList(rows.map(make), imp.name.trim() || "רשימה מיובאת");
       closeSheets();
       openCloudList(id);
+      setView("list");
       showToast(`נוצרה רשימה חדשה עם ${plural(rows.length, "פריט", "פריטים")}`, false);
     } catch (e) {
       console.error(e);
@@ -2199,6 +2201,7 @@ async function newList() {
   try {
     const id = await cloud.createList([], "רשימה חדשה");
     openCloudList(id);
+    setView("list");
     showToast("נוצרה רשימה חדשה", false);
     // Once it has loaded, offer to name it.
     for (let k = 0; k < 30 && ui.list?.id !== id; k++) await new Promise((r) => setTimeout(r, 100));
@@ -2252,7 +2255,8 @@ menuSheet.addEventListener("click", (e) => {
   } else if (action === "clear-all") {
     removeItems(ui.items.map((i) => i.id), "הרשימה רוקנה");
   } else if (action === "switch") {
-    openCloudList(el.dataset.list);
+    if (el.dataset.list !== cloud.listId) openCloudList(el.dataset.list);
+    setView("list");
   } else if (action === "privacy") {
     openPrivacy();
   } else if (action === "home-store") {
@@ -3262,6 +3266,102 @@ suggestEl.addEventListener("click", (e) => {
 input.addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== input) hideSuggest(); }, 150));
 input.addEventListener("keydown", (e) => { if (e.key === "Escape") hideSuggest(); });
 
+// ---------- Home: all my lists ----------
+// Like a notes app: every list is a card with its first items, how many are in the cart and
+// who's on it. Tap a card to open the list (it looks as before); "+" makes a new list, the
+// import button imports one. The phone's back button (or ← in the list) returns here.
+let view = "home";
+const homeSubs = new Map(); // listId -> stop watching its summary
+ui.summaries = {};
+function setView(v, push = true) {
+  if (v !== view) {
+    view = v;
+    document.body.classList.toggle("view-home", v === "home");
+    if (v === "list") {
+      if (push) history.pushState({ view: "list" }, "");
+      window.scrollTo(0, 0);
+      requestAnimationFrame(layoutWheel);
+    } else watchHome();
+  }
+  renderHome();
+}
+window.addEventListener("popstate", () => { if (view === "list") setView("home", false); });
+function backToHome() {
+  closeSheets();
+  if (history.state?.view === "list") history.back(); else setView("home", false);
+}
+$("backBtn").addEventListener("click", backToHome);
+
+// Keep a live summary of each of my lists (signed in); stop the ones I'm no longer on.
+function watchHome() {
+  if (!cloud?.user) return stopHome();
+  const ids = Object.keys(ui.userLists);
+  for (const [id, stop] of homeSubs) if (!ids.includes(id)) { stop(); homeSubs.delete(id); delete ui.summaries[id]; }
+  for (const id of ids) {
+    if (homeSubs.has(id)) continue;
+    homeSubs.set(id, cloud.watchSummary(id, (sum) => {
+      if (sum.lost) { homeSubs.get(id)?.(); homeSubs.delete(id); delete ui.summaries[id]; }
+      else ui.summaries[id] = sum;
+      renderHome();
+    }));
+  }
+}
+function stopHome() {
+  homeSubs.forEach((stop) => stop());
+  homeSubs.clear();
+  ui.summaries = {};
+}
+
+function renderHome() {
+  if (view !== "home") return;
+  const me = cloud?.user?.uid;
+  const cards = cloud?.user
+    ? Object.entries(ui.userLists).map(([id, name]) => {
+        const s = ui.summaries[id];
+        // The open list is already loaded: use it (it's the freshest).
+        const items = id === cloud.listId && ui.list?.id === id ? ui.items : s?.items;
+        return { id, name: s?.name || name, items, members: (id === cloud.listId && ui.members.length ? ui.members : s?.members || []) };
+      })
+    : [{ id: "local", name: listName(), items: ui.items, members: [] }];
+  const grid = $("homeGrid");
+  if (!cards.length) {
+    grid.innerHTML = `<li class="home-empty">עוד אין רשימות. הקישו על + כדי ליצור את הראשונה.</li>`;
+    return;
+  }
+  grid.innerHTML = cards.map((c) => {
+    const items = c.items || [];
+    // To buy, oldest first (as in the list); the cart only counted.
+    const todo = items.filter((i) => !i.done).sort((a, b) => (a.sortKey || 0) - (b.sortKey || 0));
+    const inCart = items.length - todo.length;
+    const shown = todo.slice(0, 10);
+    const others = c.members.filter((m) => m.uid !== me);
+    const amount = (i) => (i.unit === "kg" ? ` <small>${fmtKg(i.qty)} ק״ג</small>` : i.qty > 1 ? ` <small>×${i.qty}</small>` : "");
+    return `<li><button type="button" class="list-card" data-open="${escapeHtml(c.id)}">
+      <h2 class="card-title">${escapeHtml(c.name)}</h2>
+      ${c.items == null ? `<p class="card-muted">טוען…</p>` : !items.length ? `<p class="card-muted">רשימה ריקה</p>` : ""}
+      ${shown.length ? `<ul class="card-items">${shown.map((i) => `<li><span class="card-box" aria-hidden="true"></span><span>${escapeHtml(i.name)}${amount(i)}</span></li>`).join("")}</ul>` : ""}
+      ${todo.length > shown.length ? `<p class="card-more">ועוד ${todo.length - shown.length}…</p>` : ""}
+      ${inCart ? `<p class="card-done">+ ${inCart === 1 ? "פריט אחד בעגלה" : `${inCart} פריטים בעגלה`}</p>` : ""}
+      ${others.length ? `<div class="card-people">${others.slice(0, 4).map((m) => avatarHtml(m, "avatar card-avatar")).join("")}` +
+        `${others.length > 4 ? `<span class="avatar card-avatar avatar-letter">+${others.length - 4}</span>` : ""}</div>` : ""}
+    </button></li>`;
+  }).join("");
+}
+$("homeGrid").addEventListener("click", (e) => {
+  const card = e.target.closest("[data-open]");
+  if (!card) return;
+  const id = card.dataset.open;
+  if (id !== "local" && cloud?.user && id !== cloud.listId) openCloudList(id);
+  setView("list");
+});
+$("homeNew").addEventListener("click", () => {
+  if (cloud?.user) return newList();
+  askConfirm("כדי ליצור עוד רשימות צריך להתחבר",
+    "בלי התחברות יש רשימה אחת בטלפון הזה. אחרי התחברות עם Google אפשר כמה רשימות, ולשתף אותן.",
+    "התחברות עם Google", () => signIn());
+});
+$("homeImport").addEventListener("click", openImport);
+
 // ---------- Screens ----------
 function showScreen(name) {
   $("splash").hidden = name !== "splash";
@@ -3345,7 +3445,7 @@ async function enterCloud() {
   greeting();
   showScreen("app");
   try {
-    cloud.watchUser((data) => { ui.userLists = data.lists || {}; });
+    cloud.watchUser((data) => { ui.userLists = data.lists || {}; if (view === "home") watchHome(); renderHome(); });
     const data = await cloud.getUserData();
     let id = null;
 
@@ -3354,6 +3454,7 @@ async function enterCloud() {
       try {
         id = await cloud.join(join.listId, join.code);
         showToast("הצטרפת לרשימה! 🎉", false);
+        setView("list");
       } catch (e) {
         console.error(e);
         showToast(e.code === "invalid-invite" ? "קישור ההזמנה כבר לא בתוקף" : "לא הצלחנו להצטרף לרשימה", false);
@@ -3416,6 +3517,7 @@ async function boot() {
     // except to accept an invite link — then we show the login screen.
     authRun++;
     ui.userLists = {};
+    stopHome();
     closeSheets();
     if (peekJoin()) {
       $("loginSub").textContent = "הוזמנתם לרשימת קניות משותפת 🛒 התחברו עם Google כדי להצטרף.";

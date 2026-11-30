@@ -21,7 +21,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
+<body class="view-home">
   <!-- Login screen (shown when Firebase is configured and nobody is signed in) -->
   <section class="login" id="login" hidden>
     <div class="login-card">
@@ -47,6 +47,10 @@
   <div class="app" id="appRoot" hidden>
     <header class="top">
       <div class="top-row">
+        <!-- Inside a list: back to all the lists -->
+        <button type="button" class="icon-btn back-btn" id="backBtn" aria-label="חזרה לכל הרשימות">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
         <div class="title-wrap">
           <p class="greeting" id="greeting">שלום!</p>
           <!-- Shared list: the owner's lock switch, or "locked" for everyone else -->
@@ -109,14 +113,31 @@
         </div>
       </div>
     </header>
-
-    <main class="content" id="content">
+    <div class="consent-wrap">
   <!-- One-time notice about usage statistics (until the user chooses) -->
   <div class="consent-bar" id="consentBar" role="region" aria-label="נתוני שימוש" hidden>
     <p>📊 נאספים נתוני שימוש אנונימיים. <button type="button" class="link-btn" id="consentMore">פרטים</button></p>
     <button type="button" class="link-btn consent-off" id="consentNo">לכבות</button>
     <button type="button" class="btn primary" id="consentYes">הבנתי</button>
   </div>
+    </div>
+
+    <!-- Home: all my lists as cards. Tap one to open it; + makes a new list. -->
+    <section class="home-view" id="homeView">
+      <h1 class="home-title">הרשימות שלי</h1>
+      <ul class="home-grid" id="homeGrid"></ul>
+      <div class="home-actions">
+        <button type="button" class="home-import" id="homeImport" aria-label="ייבוא רשימה מוואטסאפ או מצילום">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 15.5V18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2.5"/></svg>
+          <span>ייבוא</span>
+        </button>
+        <button type="button" class="home-fab" id="homeNew" aria-label="רשימה חדשה">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <main class="content" id="content">
       <!-- Samsung Internet only: installing from it is blocked by Play Protect -->
       <div class="install-hint" id="installHint" hidden>
         <p>כדי להתקין את האפליקציה, פתחו אותה ב-Chrome. ב-Samsung Internet ההתקנה נחסמת.</p>

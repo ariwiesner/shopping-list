@@ -1268,3 +1268,57 @@ body.prices-loading .wheel .store.top .store-circle { animation: wheel-pulse 1s 
 .chains-btn { min-height: 26px; padding: 0 10px; font-size: 12px; }
 .chains-btn::after { inset: -9px -4px; }
 .wheel .store.top .store-miss { top: 18px; }
+
+/* ---------- Home: all my lists as cards ---------- */
+/* On home only the greeting and the menu show in the header; inside a list, ← replaces the greeting */
+body.view-home .list-head-center, body.view-home .mode-switch, body.view-home #progressCard,
+body.view-home #content, body.view-home .composer, body.view-home #shareBtn, body.view-home #importBtn,
+body.view-home .title-sub, body.view-home #backBtn { display: none !important; }
+body:not(.view-home) .home-view, body:not(.view-home) .greeting { display: none; }
+.back-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.top-row { align-items: center; }
+.consent-wrap { padding: 0 16px; max-width: 560px; margin: 0 auto; }
+.consent-wrap:has(.consent-bar[hidden]) { display: none; }
+
+.home-view { max-width: 560px; margin: 0 auto; padding: 0 14px calc(var(--safe-b) + 110px); }
+.home-title { margin: 2px 4px 14px; font-size: 24px; font-weight: 800; }
+.home-grid { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 12px; }
+.home-grid > li { break-inside: avoid; margin-bottom: 12px; }
+.home-empty { column-span: all; padding: 40px 16px; text-align: center; color: var(--muted); font-weight: 600; }
+.list-card {
+  display: block; width: 100%; text-align: start; padding: 14px 14px 12px;
+  border-radius: 18px; background: var(--surface); border: 1.5px solid var(--line); box-shadow: var(--shadow);
+  transition: transform .12s;
+}
+.list-card:active { transform: scale(.98); }
+.card-title { margin: 0 0 10px; font-size: 17px; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
+.card-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+.card-items li { display: flex; gap: 8px; align-items: flex-start; font-size: 14.5px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.card-items small { color: var(--muted); font-weight: 700; }
+.card-box { flex: none; width: 14px; height: 14px; margin-top: 2px; border: 1.8px solid var(--muted); border-radius: 3px; }
+.card-more { margin: 6px 22px 0; font-size: 13px; color: var(--muted); font-weight: 700; }
+.card-done, .card-muted { margin: 10px 0 0; font-size: 13px; color: var(--muted); font-weight: 600; }
+.card-muted { margin-top: 0; }
+.card-people { display: flex; gap: 4px; margin-top: 12px; }
+.avatar.card-avatar { width: 30px; height: 30px; font-size: 13px; margin: 0; }
+
+/* + (new list) and import, bottom corner like a notes app */
+.home-actions {
+  position: fixed; z-index: 10; bottom: calc(var(--safe-b) + 20px);
+  right: max(18px, calc(50% - 262px));
+  display: flex; align-items: center; gap: 12px; flex-direction: row-reverse;
+}
+body:not(.view-home) .home-actions { display: none; }
+.home-fab {
+  width: 64px; height: 64px; border-radius: 20px; display: grid; place-items: center;
+  background: var(--accent); color: var(--accent-ink); box-shadow: 0 8px 24px rgba(0, 0, 0, .22);
+  transition: transform .12s;
+}
+.home-fab svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+.home-import {
+  height: 52px; padding: 0 16px; border-radius: 16px; display: flex; align-items: center; gap: 6px;
+  background: var(--surface); color: var(--accent); border: 1.5px solid var(--line); box-shadow: var(--shadow);
+  font-weight: 800; font-size: 15px; transition: transform .12s;
+}
+.home-import svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.home-fab:active, .home-import:active { transform: scale(.94); }
