@@ -608,6 +608,10 @@ function priceItemByKg(cat, item, choice, opts = {}) {
   // at every chain, and fresh milk is not the same thing. Otherwise it's "not sold here".
   // Kashrut is kept: a stand-in for a מהדרין / בד"צ product must say so too.
   const missingProduct = !!code;
+  // Loose produce: every chain gives it its own code, so the tomatoes chosen at one chain
+  // never exist at another. Found here by name, sold by weight, and the chosen name gives no
+  // package size: it's the same thing (as the comparison treats it), not a substitute.
+  const loose = (auto) => !!auto.weighted && !/\d/.test(item.productName || "");
   const marks = kashrut(item.productName);
   const withMarks = (n) => (marks.length ? [n, ...marks.filter((m) => !kashrut(n).includes(m))].join(" ") : n);
   for (const n of [...new Set([item.productName, item.name].filter(Boolean).map(withMarks))]) {
@@ -617,7 +621,7 @@ function priceItemByKg(cat, item, choice, opts = {}) {
     if (auto) {
       const deal = dealFor(cat, auto, qty, opts);
       return { kind: "exact", unit: auto.price, total: deal?.applied ? deal.total : round(auto.price * qty), regular: round(auto.price * qty),
-        deal, product: auto, weighted: auto.weighted, auto: true, missingProduct, matchedBy: n };
+        deal, product: auto, weighted: auto.weighted, auto: true, missingProduct: missingProduct && !loose(auto), matchedBy: n };
     }
     const est = estimate(cat, n);
     if (est && missingProduct && est.fit === "all") {

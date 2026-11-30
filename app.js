@@ -1355,7 +1355,11 @@ function layoutWheel() {
 // sell, known from the cross-chain product file without loading any chain.
 let badgeCommon = null, badgeLoading = false;
 function updateWheelBadges() {
-  const coded = ui.items.filter((i) => !i.done && i.barcode);
+  // Real barcodes only: loose produce (in-store codes, 2…) is matched by name at every chain.
+  // Chosen products only, not loose produce: it's matched by name at every chain (each
+  // chain has its own code for tomatoes).
+  const loose = (i) => { const p = ui.cat?.byCode.get(i.barcode); return (!!p?.weighted || /^0*2/.test(i.barcode)) && !/\d/.test(i.productName || ""); };
+  const coded = ui.items.filter((i) => !i.done && i.barcode && !loose(i));
   if (coded.length && !badgeCommon && !badgeLoading) {
     badgeLoading = true;
     loadCommon().then((c) => { badgeCommon = c; badgeLoading = false; updateWheelBadges(); }).catch(() => { badgeLoading = false; });
@@ -1365,7 +1369,7 @@ function updateWheelBadges() {
   wheel.btns.forEach((b) => {
     const c = items[+b.dataset.slot % items.length];
     const current = !!c?.id && ui.cat?.id === c.id;
-    const miss = current ? coded.filter((i) => !i.alts?.[c.id] && !ui.cat.byCode.has(i.barcode)).length
+    const miss = current ? coded.filter((i) => !i.alts?.[c.id] && priceItem(ui.cat, i, choiceOf(kindKey(i)), {}).missingProduct).length
       : !c?.id || !badgeCommon ? 0
       : coded.filter((i) => {
         if (i.alts?.[c.id]) return false; // a replacement was approved there
