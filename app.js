@@ -937,29 +937,47 @@ $("dealsBody").addEventListener("click", (e) => {
   }
   if (e.target.closest("[data-act='deals-retry']")) { deals.hereAt = 0; runDeals(true); }
   if (e.target.closest("[data-act='city-change']")) { deals.pickingCity = true; renderDeals(); }
+  if (e.target.closest("[data-act='city-go']")) pickCity($("dealsCity")?.value, true);
   if (e.target.closest("[data-act='city-clear']")) {
     prefs.dealCity = null; store.set(PREFS_KEY, { ...store.get(PREFS_KEY, {}), dealCity: null });
     deals.where = null; runDeals(true);
   }
 });
-// Choosing a city (typed with suggestions from the cities that have branches).
-$("dealsBody").addEventListener("change", async (e) => {
-  if (e.target.id !== "dealsCity") return;
-  const name = e.target.value.trim();
-  const city = (await loadCities().catch(() => [])).find((c) => c.name === name);
-  if (!city) { showToast("לא מצאנו את העיר הזו. בחרו מהרשימה.", false); return; }
+// Choosing a city (typed with suggestions from the cities that have branches). Typing the
+// full name is enough (no need to pick a suggestion); Enter or "חיפוש" also accept the one
+// city that starts with what was typed ("חול" → חולון).
+const cityKey = (s) => s.trim().replace(/\s+/g, " ").replace(/["'״׳`-]/g, "").replace(/^ה(?=\S{3})/, "");
+async function pickCity(raw, final) {
+  const q = cityKey(raw || "");
+  if (!q) return;
+  const list = await loadCities().catch(() => []);
+  let city = list.find((c) => cityKey(c.name) === q);
+  if (!city && final) {
+    const starts = list.filter((c) => cityKey(c.name).startsWith(q));
+    const within = starts.length ? starts : list.filter((c) => cityKey(c.name).includes(q));
+    if (within.length === 1) city = within[0];
+    else if (within.length > 1) { showToast(`יש כמה ערים: ${within.slice(0, 4).map((c) => c.name).join(", ")}. בחרו אחת.`, false); return; }
+  }
+  if (!city) { if (final) showToast("לא מצאנו סניפים בעיר הזו. נסו עיר קרובה.", false); return; }
+  if (deals.stage) return; // already comparing
   prefs.dealCity = city;
   store.set(PREFS_KEY, { ...store.get(PREFS_KEY, {}), dealCity: city });
   deals.pickingCity = false;
   track("compare_city");
   runDeals(true);
+}
+$("dealsBody").addEventListener("input", (e) => { if (e.target.id === "dealsCity") pickCity(e.target.value, false); });
+$("dealsBody").addEventListener("change", (e) => { if (e.target.id === "dealsCity") pickCity(e.target.value, true); });
+$("dealsBody").addEventListener("keydown", (e) => {
+  if (e.target.id === "dealsCity" && e.key === "Enter") { e.preventDefault(); pickCity(e.target.value, true); }
 });
 function cityPicker() {
   loadCities().then((list) => {
     const dl = $("dealsCities");
     if (dl && !dl.childElementCount) dl.innerHTML = list.map((c) => `<option value="${escapeHtml(c.name)}"></option>`).join("");
   }).catch(() => {});
-  return `<div class="city-pick"><input id="dealsCity" list="dealsCities" placeholder="למשל: חולון" autocomplete="off" />
+  return `<div class="city-pick"><input id="dealsCity" list="dealsCities" placeholder="למשל: חולון" autocomplete="off" enterkeyhint="search" />
+    <button type="button" class="btn primary" data-act="city-go">חיפוש</button>
     <datalist id="dealsCities"></datalist></div>`;
 }
 

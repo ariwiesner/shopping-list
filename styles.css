@@ -1023,7 +1023,9 @@ s.was { color: var(--muted); font-weight: 600; text-decoration-thickness: 1.5px;
 .chain-check { margin-inline-start: auto; color: var(--accent); font-weight: 800; }
 
 /* Comparison without location: choose a city */
-.city-pick input { width: 100%; height: 46px; padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--bg); font: inherit; font-size: 16px; }
+.city-pick { display: flex; gap: 8px; }
+.city-pick .btn { flex: none; height: 46px; padding: 0 18px; }
+.city-pick input { flex: 1; min-width: 0; width: 100%; height: 46px; padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--bg); font: inherit; font-size: 16px; }
 .city-pick input:focus { outline: none; border-color: var(--accent); }
 .deals-loc { margin-top: 10px; }
 .deals-city { margin: 0 4px 12px; font-size: 14px; }
@@ -1253,3 +1255,11 @@ body.prices-loading .wheel .store.top .store-circle { animation: wheel-pulse 1s 
 .cheapest-tag { display: inline-block; margin-inline-start: 8px; padding: 1px 9px; border-radius: 99px;
   background: var(--accent); color: var(--accent-ink); font-size: 12px; font-weight: 800; line-height: 20px; vertical-align: 1px; }
 .deal-row.cheapest { box-shadow: inset 0 0 0 2px var(--accent); }
+
+/* The wheel (and its arrows) stays under the sticky header when scrolling */
+.wheel-wrap { z-index: 0; isolation: isolate; }
+.wheel-nav { z-index: 1; }
+/* "כל הרשתות": compact so it doesn't crowd the wheel; the tap area is still 44px (invisible) */
+.chains-btn { min-height: 32px; padding: 0 12px; position: relative; }
+.chains-btn::after { content: ""; position: absolute; inset: -6px -4px; }
+.stores-head { margin-bottom: 20px; }
