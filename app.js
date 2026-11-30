@@ -311,8 +311,7 @@ function priceLine(it) {
     return `<div class="item-price est">${amt("~" + money(p.total))}${p.weighted && p.byKg && it.qty === 1 && it.unit !== "kg" ? " לק״ג" : ""}${qtyNote} ${note}</div>`;
   }
   if (p.missingProduct) {
-    return `<div class="item-price none">לא נמכר ב${escapeHtml(ui.cat.name)}</div>` +
-      `<div class="item-alt">הקישו כדי לבחור מוצר אחר ב${escapeHtml(ui.cat.name)}</div>`;
+    return `<div class="item-price none">לא נמכר ב${escapeHtml(ui.cat.name)} - הקישו כדי לבחור מוצר אחר</div>`;
   }
   return `<div class="item-price none">${it.barcode ? "לא נמכר" : "לא נמצא"} ב${escapeHtml(ui.cat.name)}</div>`;
 }
@@ -348,7 +347,7 @@ function itemHtml(it) {
           <span class="check-box">${CHECK_SVG}</span>
         </button>
         <button class="item-main" data-act="edit" aria-label="עריכת ${name}">
-          <div class="item-name"><span class="item-emoji" aria-hidden="true">${emojiFor(it.kind || it.name)}</span>${name}</div>
+          <div class="item-name">${name}</div>
           ${priceLine(it)}
           ${ui.flash.has(it.id) && it.updatedByName ? `<div class="item-by">${escapeHtml(it.updatedByName)} עדכן/ה עכשיו</div>` : ""}
           ${it.importNote && Date.now() - it.importNote.at < 864e5 ? `<div class="item-by import-note">📥 שימו לב: ${it.importNote.added === 1 ? "נוסף 1" : `נוספו ${it.importNote.added}`} מהרשימה המיובאת</div>` : ""}
