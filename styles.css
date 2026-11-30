@@ -39,7 +39,7 @@ html, body { margin: 0; height: 100%; }
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: "Rubik", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: "Heebo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   font-size: 17px;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
@@ -1497,3 +1497,22 @@ body.merging .list-card.card-target { outline-width: 4px; background: var(--acce
 .list .item-del::after { content: ""; position: absolute; inset: -6px -6px -2px; } /* easier to tap */
 .list .item-main { align-self: center; }
 .item-name { font-size: 16px; }
+
+/* The total: one clean line, the label and the amount together in the same color */
+.total-row { justify-content: flex-start; align-items: baseline; gap: 6px; flex-wrap: wrap; font-size: 15px; font-weight: 700; color: var(--text); }
+.total-row > span:first-child::after { content: ":"; }
+.total-row strong, .total-row #totalAmount { font-size: 18px; font-weight: 800; color: var(--text); letter-spacing: 0; }
+
+/* The trash back beside the amount (not in the corner); the amount stays compact */
+.list .item-body { min-height: 64px; }
+.list .stepper { align-self: center; }
+.list .item-del { position: static; width: 32px; height: 40px; border-radius: 10px; }
+.list .item-del svg { width: 18px; height: 18px; }
+.list .item-del::after { content: none; }
+
+/* Smaller stores on the wheel */
+.wheel .store { width: 72px; }
+.wheel .store-circle { width: 50px; height: 50px; padding: 7px; }
+.wheel .store-name { font-size: 12px; }
+.wheel .store-miss { font-size: 9.5px; line-height: 15px; padding: 0 5px; }
+.wheel .store.top .store-miss { top: 12px; }
