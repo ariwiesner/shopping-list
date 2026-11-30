@@ -392,8 +392,8 @@ function render() {
   $("storeGap").hidden = true;
   $("totalGap").hidden = !gaps.length || pricesLoading();
   $("totalGap").innerHTML = !gaps.length ? ""
-    : `<span>${gaps.length === 1 ? "מוצר אחד לא נמכר" : `${gaps.length} מוצרים לא נמכרים`} ב${escapeHtml(ui.cat.name)} (לא בסכום)</span>` +
-      ` <button type="button" class="gap-btn" id="gapChoose">לבחור תחליפים</button>`;
+    : `${gaps.length === 1 ? "מוצר אחד לא נמכר" : `${gaps.length} מוצרים לא נמכרים`} ב${escapeHtml(ui.cat.name)} ` +
+      `${gaps.length === 1 ? "ולא נכלל" : "ולא נכללים"} בסכום הכולל - <button type="button" class="line-btn gap-btn" id="gapChoose">לבחור תחליפים</button>`;
   $("todoHead").hidden = !total;
   const locked = backend === cloud && isLockedNow();
   document.body.classList.toggle("locked", lockedForMe());
@@ -455,7 +455,7 @@ function renderTotal(items) {
     $("totalStore").textContent = ui.chains.find((c) => c.id === ui.catId)?.name || "החנות";
     $("totalAmount").innerHTML = `<span class="skel skel-total"></span>`;
     $("totalNote").textContent = "טוענים מחירים…";
-    $("subsTag").hidden = $("subsList").hidden = true;
+    $("subsTag").hidden = $("subsList").hidden = $("totalGeneral").hidden = true;
     return;
   }
   let sum = 0, inCart = 0, estCount = 0, noneCount = 0, saved = 0, missCount = 0;
@@ -468,15 +468,15 @@ function renderTotal(items) {
     if (it._price.kind === "none") noneCount++;
   }
   const general = ui.cat ? generalItems().length : 0;
-  $("matchBtn").hidden = !general;
-  $("matchBtn").textContent = "לבחור מוצרים מדויקים ←";
+  // General items: one line in the total's box, the button right after its text.
+  $("totalGeneral").hidden = !general;
+  $("totalGeneralText").textContent = general === 1 ? "פריט אחד כללי במחיר משוער -" : `${general} פריטים כלליים במחיר משוער -`;
   ui.listSum = { total: sum, est: estCount, club: items.some((i) => i._price.deal?.applied && i._price.deal.club) };
   $("totalStore").textContent = ui.cat ? ui.cat.name : "רשימה";
   $("totalAmount").textContent = (estCount ? "~" : "") + money(sum);
   const notes = [];
   if (saved >= 0.5) notes.push(`🏷️ כולל מבצעים: חוסכים ${ltr(money(saved))}`);
   if (inCart) notes.push(`בעגלה: ${ltr(money(inCart))}`);
-  if (estCount) notes.push(`${estCount === 1 ? "פריט אחד כללי" : `${estCount} פריטים כלליים`} — מחיר משוער`);
   // Chosen products this store doesn't sell are not "general": say what they are.
   // Substitutes: a tag by the total (not a grey note), tap it for what replaced what.
   const subs = items.filter((i) => i._price.missingProduct && i._price.kind !== "none");
