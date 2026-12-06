@@ -1,21 +1,21 @@
 {
- "generated": "2026-12-05T13:21Z",
+ "generated": "2026-12-06T12:58Z",
  "chains": [
   {
    "id": "shufersal",
    "name": "שופרסל",
    "color": "#d71f26",
-   "count": 38799,
+   "count": 38790,
    "branches": 426,
-   "updated": "2026-12-05T12:26Z"
+   "updated": "2026-12-06T12:23Z"
   },
   {
    "id": "rami-levy",
    "name": "רמי לוי",
    "color": "#0a5bab",
-   "count": 26150,
-   "branches": 96,
-   "updated": "2026-12-05T12:28Z"
+   "count": 26018,
+   "branches": 94,
+   "updated": "2026-12-06T12:26Z"
   },
   {
    "id": "carrefour",
@@ -31,7 +31,7 @@
    "color": "#e4002b",
    "count": 18134,
    "branches": 47,
-   "updated": "2026-12-05T12:36Z"
+   "updated": "2026-12-06T12:34Z"
   },
   {
    "id": "osher-ad",
@@ -39,7 +39,7 @@
    "color": "#f7a600",
    "count": 9579,
    "branches": 24,
-   "updated": "2026-12-05T12:36Z"
+   "updated": "2026-12-06T12:35Z"
   },
   {
    "id": "hazi-hinam",
@@ -53,41 +53,41 @@
    "id": "tiv-taam",
    "name": "טיב טעם",
    "color": "#00843d",
-   "count": 32357,
+   "count": 32362,
    "branches": 53,
-   "updated": "2026-12-05T12:38Z"
+   "updated": "2026-12-06T12:37Z"
   },
   {
    "id": "freshmarket",
    "name": "פרשמרקט",
    "color": "#d7141a",
-   "count": 20028,
-   "branches": 46,
-   "updated": "2026-12-05T12:52Z"
+   "count": 20032,
+   "branches": 44,
+   "updated": "2026-12-06T12:51Z"
   },
   {
    "id": "keshet",
    "name": "קשת טעמים",
    "color": "#2e3192",
-   "count": 21487,
+   "count": 21552,
    "branches": 2,
-   "updated": "2026-12-05T12:53Z"
+   "updated": "2026-12-06T12:51Z"
   },
   {
    "id": "stop-market",
    "name": "סטופ מרקט",
    "color": "#c8102e",
-   "count": 25092,
-   "branches": 12,
-   "updated": "2026-12-05T12:53Z"
+   "count": 24793,
+   "branches": 11,
+   "updated": "2026-12-06T12:52Z"
   },
   {
    "id": "politzer",
    "name": "פוליצר",
    "color": "#e2231a",
-   "count": 23163,
+   "count": 23125,
    "branches": 8,
-   "updated": "2026-12-05T12:54Z"
+   "updated": "2026-12-06T12:52Z"
   },
   {
    "id": "salach-dabach",
@@ -95,87 +95,87 @@
    "color": "#e30613",
    "count": 23338,
    "branches": 6,
-   "updated": "2026-12-05T12:54Z"
+   "updated": "2026-12-06T12:52Z"
   },
   {
    "id": "zol-vebegadol",
    "name": "זול ובגדול",
    "color": "#e30613",
-   "count": 16431,
+   "count": 16334,
    "branches": 34,
-   "updated": "2026-12-05T12:54Z"
+   "updated": "2026-12-06T12:53Z"
   },
   {
    "id": "shuk-hair",
    "name": "שוק העיר",
    "color": "#2e9e48",
-   "count": 14219,
+   "count": 14042,
    "branches": 25,
-   "updated": "2026-12-05T12:55Z"
+   "updated": "2026-12-06T12:53Z"
   },
   {
    "id": "bareket",
    "name": "ברקת",
    "color": "#f2a900",
-   "count": 12110,
+   "count": 12072,
    "branches": 14,
-   "updated": "2026-12-05T12:55Z"
+   "updated": "2026-12-06T12:53Z"
   },
   {
    "id": "king-store",
    "name": "קינג סטור",
    "color": "#c8102e",
-   "count": 15028,
+   "count": 15080,
    "branches": 48,
-   "updated": "2026-12-05T12:55Z"
+   "updated": "2026-12-06T12:54Z"
   },
   {
    "id": "super-sapir",
    "name": "סופר ספיר",
    "color": "#3aa655",
-   "count": 24238,
+   "count": 24109,
    "branches": 90,
-   "updated": "2026-12-05T12:56Z"
+   "updated": "2026-12-06T12:54Z"
   },
   {
    "id": "maayan-2000",
    "name": "מעיין 2000",
    "color": "#e31e24",
-   "count": 12350,
+   "count": 12172,
    "branches": 38,
-   "updated": "2026-12-05T12:57Z"
+   "updated": "2026-12-06T12:55Z"
   },
   {
    "id": "shefa-birkat-hashem",
    "name": "שפע ברכת השם",
    "color": "#00a651",
-   "count": 10174,
+   "count": 10013,
    "branches": 22,
-   "updated": "2026-12-05T12:57Z"
+   "updated": "2026-12-06T12:55Z"
   },
   {
    "id": "city-market",
    "name": "סיטי מרקט",
    "color": "#e31e24",
-   "count": 14650,
+   "count": 14709,
    "branches": 27,
-   "updated": "2026-12-05T12:57Z"
+   "updated": "2026-12-06T12:55Z"
   },
   {
    "id": "alonit",
    "name": "אלונית",
    "color": "#6ab023",
-   "count": 16137,
-   "branches": 152,
-   "updated": "2026-12-05T12:59Z"
+   "count": 16194,
+   "branches": 157,
+   "updated": "2026-12-06T12:58Z"
   },
   {
    "id": "good-pharm",
    "name": "גוד פארם",
    "color": "#222222",
-   "count": 15475,
+   "count": 15284,
    "branches": 84,
-   "updated": "2026-12-05T13:00Z"
+   "updated": "2026-12-06T12:58Z"
   }
  ]
 }
