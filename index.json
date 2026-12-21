@@ -1,21 +1,21 @@
 {
- "generated": "2026-12-07T14:37Z",
+ "generated": "2026-12-21T11:40Z",
  "chains": [
   {
    "id": "shufersal",
    "name": "שופרסל",
    "color": "#d71f26",
-   "count": 38795,
-   "branches": 426,
-   "updated": "2026-12-07T14:01Z"
+   "count": 38583,
+   "branches": 427,
+   "updated": "2026-12-21T11:03Z"
   },
   {
    "id": "rami-levy",
    "name": "רמי לוי",
    "color": "#0a5bab",
-   "count": 26206,
-   "branches": 98,
-   "updated": "2026-12-07T14:04Z"
+   "count": 26148,
+   "branches": 96,
+   "updated": "2026-12-21T11:09Z"
   },
   {
    "id": "carrefour",
@@ -29,17 +29,17 @@
    "id": "yochananof",
    "name": "יוחננוף",
    "color": "#e4002b",
-   "count": 18112,
+   "count": 17861,
    "branches": 47,
-   "updated": "2026-12-07T14:11Z"
+   "updated": "2026-12-21T11:17Z"
   },
   {
    "id": "osher-ad",
    "name": "אושר עד",
    "color": "#f7a600",
-   "count": 9592,
-   "branches": 24,
-   "updated": "2026-12-07T14:11Z"
+   "count": 9366,
+   "branches": 22,
+   "updated": "2026-12-21T11:18Z"
   },
   {
    "id": "hazi-hinam",
@@ -53,25 +53,25 @@
    "id": "tiv-taam",
    "name": "טיב טעם",
    "color": "#00843d",
-   "count": 32151,
-   "branches": 50,
-   "updated": "2026-12-07T14:13Z"
+   "count": 32426,
+   "branches": 53,
+   "updated": "2026-12-21T11:20Z"
   },
   {
    "id": "freshmarket",
    "name": "פרשמרקט",
    "color": "#d7141a",
-   "count": 20117,
-   "branches": 47,
-   "updated": "2026-12-07T14:27Z"
+   "count": 15031,
+   "branches": 8,
+   "updated": "2026-12-21T11:35Z"
   },
   {
    "id": "keshet",
    "name": "קשת טעמים",
    "color": "#2e3192",
-   "count": 30600,
-   "branches": 22,
-   "updated": "2026-12-07T14:28Z"
+   "count": 29740,
+   "branches": 16,
+   "updated": "2026-12-21T11:35Z"
   },
   {
    "id": "stop-market",
@@ -93,89 +93,89 @@
    "id": "salach-dabach",
    "name": "סאלח דבאח",
    "color": "#e30613",
-   "count": 23332,
-   "branches": 6,
-   "updated": "2026-12-07T14:30Z"
+   "count": 21574,
+   "branches": 3,
+   "updated": "2026-12-21T11:36Z"
   },
   {
    "id": "zol-vebegadol",
    "name": "זול ובגדול",
    "color": "#e30613",
-   "count": 16339,
+   "count": 16386,
    "branches": 34,
-   "updated": "2026-12-07T14:30Z"
+   "updated": "2026-12-21T11:36Z"
   },
   {
    "id": "shuk-hair",
    "name": "שוק העיר",
    "color": "#2e9e48",
-   "count": 13983,
+   "count": 13795,
    "branches": 25,
-   "updated": "2026-12-07T14:31Z"
+   "updated": "2026-12-21T11:36Z"
   },
   {
    "id": "bareket",
    "name": "ברקת",
    "color": "#f2a900",
-   "count": 12056,
+   "count": 12036,
    "branches": 14,
-   "updated": "2026-12-07T14:31Z"
+   "updated": "2026-12-21T11:37Z"
   },
   {
    "id": "king-store",
    "name": "קינג סטור",
    "color": "#c8102e",
-   "count": 15075,
+   "count": 15058,
    "branches": 48,
-   "updated": "2026-12-07T14:31Z"
+   "updated": "2026-12-21T11:37Z"
   },
   {
    "id": "super-sapir",
    "name": "סופר ספיר",
    "color": "#3aa655",
-   "count": 24121,
-   "branches": 90,
-   "updated": "2026-12-07T14:32Z"
+   "count": 23831,
+   "branches": 91,
+   "updated": "2026-12-21T11:38Z"
   },
   {
    "id": "maayan-2000",
    "name": "מעיין 2000",
    "color": "#e31e24",
-   "count": 12186,
+   "count": 12095,
    "branches": 38,
-   "updated": "2026-12-07T14:32Z"
+   "updated": "2026-12-21T11:38Z"
   },
   {
    "id": "shefa-birkat-hashem",
    "name": "שפע ברכת השם",
    "color": "#00a651",
-   "count": 9969,
+   "count": 9792,
    "branches": 22,
-   "updated": "2026-12-07T14:33Z"
+   "updated": "2026-12-21T11:38Z"
   },
   {
    "id": "city-market",
    "name": "סיטי מרקט",
    "color": "#e31e24",
-   "count": 14656,
+   "count": 14621,
    "branches": 27,
-   "updated": "2026-12-07T14:33Z"
+   "updated": "2026-12-21T11:39Z"
   },
   {
    "id": "alonit",
    "name": "אלונית",
    "color": "#6ab023",
-   "count": 16184,
-   "branches": 156,
-   "updated": "2026-12-07T14:35Z"
+   "count": 5899,
+   "branches": 2,
+   "updated": "2026-12-21T11:39Z"
   },
   {
    "id": "good-pharm",
    "name": "גוד פארם",
    "color": "#222222",
-   "count": 15220,
+   "count": 15298,
    "branches": 84,
-   "updated": "2026-12-07T14:36Z"
+   "updated": "2026-12-21T11:40Z"
   }
  ]
 }
